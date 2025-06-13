@@ -1,4 +1,4 @@
-<h1><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki">Home</a></h1>
+<h1><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki"> 🏠 Home </a></h1>
 <h1> 🚩 System Info </h1>
   <ul>
     <li><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/TRIPPICK%3F"> TRIPPICK </a></li>
