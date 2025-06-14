@@ -8,7 +8,7 @@
         <li><a href="https://youtu.be/jqbfej2U4H4"> website </a></li>
         <li><a href="https://youtu.be/Bc8cCDXLjYA"> chatbot </a></li>
       </ul>
-    <li><a href=""> Prototype </a></li>
+    <li><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/Prototype"> Prototype </a></li>
   </ul>
 <h1> ⭕ Agile Process </h1>
   <ul>
