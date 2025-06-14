@@ -3,7 +3,11 @@
   <ul>
     <li><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/TRIPPICK%3F"> TRIPPICK </a></li>
     <li><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/Skill-spec"> Skill spec </a></li>
-    <li><a href=""> Demo </a></li>
+    <li> Demo </li>
+      <ul>
+        <li><a href="https://youtu.be/jqbfej2U4H4"> website </a></li>
+        <li><a href="https://youtu.be/Bc8cCDXLjYA"> chatbot </a></li>
+      </ul>
     <li><a href=""> Prototype </a></li>
   </ul>
 <h1> ⭕ Agile Process </h1>
