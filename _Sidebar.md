@@ -1,7 +1,7 @@
 <h1><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki"> 🏠 Home </a></h1>
   <ul>
     <li><a href="https://www.notion.so/20cdedcad627807eb6aae4c005aff6b5"> License </a></li>
-  <ul>
+  </ul>
 <h1> 🚩 System Info </h1>
   <ul>
     <li><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/TRIPPICK%3F"> TRIPPICK </a></li>
