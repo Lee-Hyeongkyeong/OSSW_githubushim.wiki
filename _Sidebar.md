@@ -8,7 +8,7 @@
   </ul>
 <h1> ⭕ Agile Process </h1>
   <ul>
-    <li><a href=""> Planning </a></li>
+    <li><a href="https://www.notion.so/1f4dedcad62780908e89c5633574bd76"> Planning </a></li>
     <li><a href="https://www.figma.com/design/AEyKTwbqzQHJPAwdU8kGKk/OSSW_%ED%8C%80%ED%94%8C_%EB%94%94%EC%9E%90%EC%9D%B8?t=11ieUEKUkdDip6XL-1"> Design </a></li>
     <li><a href=""> Develop </a></li>
     <li><a href=""> Review </a></li>
