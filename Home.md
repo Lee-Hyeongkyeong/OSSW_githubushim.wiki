@@ -53,7 +53,7 @@ https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/TRIPPICK%3F
 ## 05 Join TRIPPCIK Project!
 - 함께 TRIPPCIK의 기능을 개발해보아요!
 
-> [🧑‍💻 Contributin.md]()
+> [🧑‍💻 Contributin.md](https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/blob/main/Contributing.md)
 
 <br/>
 
