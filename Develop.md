@@ -707,36 +707,7 @@ backend/
 
 ---
 
-### 3. `tests/conftest.py`
-
-```python
-import os
-import json
-import pytest
-from app import app as flask_app
-
-@pytest.fixture
-def app(tmp_path, monkeypatch):
-    # 테스트용 폴더로 작업 디렉터리 변경
-    monkeypatch.chdir(tmp_path)
-    # 프로필·콘텐츠 JSON 파일 위치 환경변수 설정(optional)
-    os.environ['PROFILE_DIR'] = str(tmp_path / "profiles")
-    (tmp_path / "profiles").mkdir()
-
-    flask_app.config.update({
-        "TESTING": True,
-        "SECRET_KEY": "test-secret",
-    })
-    return flask_app
-
-@pytest.fixture
-def client(app):
-    return app.test_client()
-```
-
----
-
-### 4. `tests/test_city_recommend.py`
+### 3. `tests/test_city_recommend.py`
 
 ```python
 import json
@@ -792,7 +763,7 @@ def test_recommend_cities_route(client, monkeypatch, tmp_path):
 
 ---
 
-### 5. `tests/test_content_recommend.py`
+### 4. `tests/test_content_recommend.py`
 
 ```python
 import json
@@ -834,7 +805,7 @@ def test_recommend_contents_route_success(client, tmp_path):
 
 ---
 
-### 6. 실행 및 커버리지
+### 5. 실행 및 커버리지
 
 ```bash
 cd backend
