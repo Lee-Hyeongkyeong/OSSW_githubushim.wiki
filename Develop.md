@@ -229,9 +229,194 @@ print("Final weights:", dict(weights))
 
 # 도시 추천
 
+### 핵심 로직
+
+1. **데이터 로드**
+
+   * 사용자 프로필(JSON)에서 태그별 점수(`user_tag_scores`) 로드
+   * `tagged_contents.json`에서 콘텐츠별 태그 카운트(`city_tag_data`) 로드
+2. **점수 계산**
+
+   * 각 도시(city)마다 태그별 카운트 × 사용자 점수를 곱해 총합 계산
+   * 계산된 점수를 기준으로 상위 N개 도시 추출
+3. **결과 반환**
+
+   * `/recommend/cities` 엔드포인트로 JSON 형태의 추천 도시 리스트 반환
+
+### 블루프린트 설정
+
+```python
+# city_recommend.py
+from flask import Blueprint, jsonify, session
+import json
+
+city_recommend_bp = Blueprint('city_recommend', __name__, url_prefix='/recommend')
+
+@city_recommend_bp.route('/cities', methods=['GET'])
+def recommend_cities_route():
+    # 1) 사용자 프로필 로드
+    user_file = f"profiles/{session['user_id']}.json"
+    with open(user_file, 'r', encoding='utf-8') as f:
+        user_tag_scores = json.load(f)
+
+    # 2) 콘텐츠별 태그 카운트 로드
+    with open("tagged_contents.json", 'r', encoding='utf-8') as f:
+        all_contents = json.load(f)
+    # city_tag_data: { "서울": Counter({...}), "부산": Counter({...}), ... }
+    city_tag_data = build_city_tag_data(all_contents)
+
+    # 3) 점수 계산
+    scores = {}
+    for city, tag_counter in city_tag_data.items():
+        scores[city] = sum(tag_counter.get(tag, 0) * user_tag_scores.get(tag, 0)
+                           for tag in user_tag_scores if tag != "필터")
+
+    # 4) 상위 3개 도시 선택
+    top_cities = sorted(scores.items(), key=lambda x: -x[1])[:3]
+    return jsonify([{"city": city, "score": score} for city, score in top_cities])
+```
+
+### 주요 함수
+
+```python
+from collections import defaultdict, Counter
+
+def build_city_tag_data(contents):
+    """
+    전체 콘텐츠 목록에서 도시별 태그 카운트를 생성.
+    :param contents: List[dict] (tour API 응답 형태)
+    :return: Dict[str, Counter] (도시명: Counter({태그: 개수, ...}), ...)
+    """
+    city_tag_data = defaultdict(Counter)
+    for item in contents:
+        city = extract_city(item.get("addr1", ""))
+        tags = item.get("tags", [])
+        if city and tags:
+            city_tag_data[city].update(tags)
+    return city_tag_data
+
+def extract_city(addr: str) -> str:
+    """
+    addr1 문자열에서 “서울”, “부산” 등 도시명 추출.
+    """
+    # 예: "서울특별시 강남구 역삼동" → "서울"
+    return addr.split()[0] if addr else ""
+```
+
+### 디버깅 포인트
+
+```python
+# 사용자 프로필 로드
+print(f"[city_recommend] Loading user profile from: {user_file}", user_tag_scores)
+
+# 콘텐츠·도시별 태그 데이터
+print(f"[city_recommend] Built city_tag_data for {len(city_tag_data)} cities")
+
+# 점수 계산
+print(f"[city_recommend] Calculated scores:", scores)
+
+# 응답 직전
+print("[city_recommend] Top cities to return:", top_cities)
+```
+
 <br/>
 
 # 콘텐츠 추천
+
+### 핵심 로직
+
+1. **엔드포인트**
+
+   * `GET /recommend/contents?city=<도시명>`
+   * 쿼리 파라미터 `city` 로 요청된 도시의 콘텐츠만 필터링
+2. **데이터 로드**
+
+   * 사용자 프로필(JSON)에서 태그별 점수(`user_tag_scores`) 로드
+   * `tagged_contents.json` 에서 전체 콘텐츠 목록(`all_contents`) 로드
+3. **필터링 & 점수 계산**
+
+   * 요청된 `city` 와 일치하는 콘텐츠만 선별
+   * 각 콘텐츠의 태그 리스트를 순회하며, 사용자 점수와 곱해 합산
+4. **상위 N개 선택**
+
+   * 기본값: 상위 5개 콘텐츠
+5. **결과 반환**
+
+   * JSON 배열로 `[{"id","title","score","tags","firstimage","addr1"}, …]` 형태
+
+### 블루프린트 설정
+
+```python
+# content_recommend.py
+from flask import Blueprint, request, jsonify, session
+import json
+
+content_recommend_bp = Blueprint('content_recommend', __name__, url_prefix='/recommend')
+
+@content_recommend_bp.route('/contents', methods=['GET'])
+def recommend_contents_route():
+    # 1) city 파라미터
+    city = request.args.get('city')
+    if not city:
+        return jsonify({"error": "city parameter is required"}), 400
+
+    # 2) 사용자 프로필 로드
+    user_file = f"profiles/{session['user_id']}.json"
+    with open(user_file, 'r', encoding='utf-8') as f:
+        user_tag_scores = json.load(f)
+
+    # 3) 전체 콘텐츠 로드
+    with open("tagged_contents.json", 'r', encoding='utf-8') as f:
+        all_contents = json.load(f)
+
+    # 4) 필터링 및 점수 계산
+    scored = []
+    for item in all_contents:
+        if extract_city(item.get("addr1", "")) != city:
+            continue
+        tags = item.get("tags", [])
+        score = sum(user_tag_scores.get(tag, 0) for tag in tags if tag != "필터")
+        scored.append((item, score))
+
+    # 5) 상위 5개 콘텐츠 선택
+    top_n = 5
+    top_contents = sorted(scored, key=lambda x: -x[1])[:top_n]
+
+    # 6) JSON 응답 포맷팅
+    result = []
+    for item, score in top_contents:
+        result.append({
+            "id":         item.get("contentid"),
+            "title":      item.get("title"),
+            "score":      score,
+            "tags":       item.get("tags", []),
+            "firstimage": item.get("firstimage"),
+            "addr":       item.get("addr1")
+        })
+    return jsonify(result)
+```
+
+### 보조 함수
+
+```python
+from collections import defaultdict, Counter
+
+def extract_city(addr: str) -> str:
+    """
+    addr1 예: "서울특별시 강남구 역삼동" → "서울"
+    """
+    return addr.split()[0] if addr else ""
+```
+
+### 디버깅 포인트
+
+```python
+print(f"[content_recommend] Requested city: {city}")
+print(f"[content_recommend] Loaded profile: {user_file} → {user_tag_scores}")
+print(f"[content_recommend] Total contents: {len(all_contents)}")
+print(f"[content_recommend] Candidates for {city}: {len(scored)}")
+print(f"[content_recommend] Top {len(top_contents)} results:", [c[0]["contentid"] for c in top_contents])
+```
 
 <br/>
 
