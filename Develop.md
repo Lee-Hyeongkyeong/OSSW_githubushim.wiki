@@ -240,4 +240,171 @@ print("Final weights:", dict(weights))
 
 <br/>
 
-# 테스트 코드
+# 1. 프론트엔드 테스트 코드
+### 1. 단위 테스트 (Jest + React Testing Library)
+
+1. **필요한 패키지 설치**
+```bash
+cd frontend
+npm install --save-dev @testing-library/react @testing-library/jest-dom @testing-library/user-event jest
+```
+
+2. **테스트 디렉터리 구조**
+```
+frontend/
+  src/
+    components/
+      Navbar.jsx
+      __tests__/
+        Navbar.test.jsx   ← 단위 테스트 파일
+```
+
+3. **테스트 코드: Navbar.test.jsx**
+```javascript
+import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { BrowserRouter } from 'react-router-dom';
+import Navbar from '../Navbar';
+
+// Mock 설정
+global.fetch = jest.fn();
+const mockOpen = jest.fn();
+window.open = mockOpen;
+const mockAlert = jest.fn();
+window.alert = mockAlert;
+console.error = jest.fn();
+
+describe('Navbar Component', () => {
+  // 테스트 환경 설정
+  const renderNavbar = () => {
+    return render(
+      <BrowserRouter>
+        <Navbar />
+      </BrowserRouter>
+    );
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    fetch.mockReset();
+    localStorage.clear();
+  });
+
+  // 1. 기본 UI 테스트
+  test('renders login button when user is not logged in', () => {
+    // Given: 로그인하지 않은 상태
+    fetch.mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve({ loggedIn: false })
+    });
+
+    // When: 컴포넌트 렌더링
+    renderNavbar();
+
+    // Then: 로그인 버튼 표시
+    const loginButton = screen.getByText('Login');
+    expect(loginButton).toBeInTheDocument();
+  });
+
+  // 2. 로그인 기능 테스트
+  test('opens Google login popup when login button is clicked', () => {
+    // Given: 로그인하지 않은 상태
+    fetch.mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve({ loggedIn: false })
+    });
+
+    // When: 로그인 버튼 클릭
+    renderNavbar();
+    const loginButton = screen.getByText('Login');
+    fireEvent.click(loginButton);
+
+    // Then: Google 로그인 팝업 열기
+    expect(mockOpen).toHaveBeenCalledWith(
+      'https://127.0.0.1:5000/',
+      'googleLogin',
+      'width=500,height=600'
+    );
+  });
+
+  // 3. 로그아웃 기능 테스트
+  test('handles logout successfully', async () => {
+    // Given: 로그인 상태와 로그아웃 API 응답
+    fetch
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ loggedIn: true })
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ status: 'success' })
+      });
+
+    // When: 로그아웃 버튼 클릭
+    renderNavbar();
+    const logoutButton = await screen.findByText('Logout');
+    fireEvent.click(logoutButton);
+
+    // Then: 로그아웃 API 호출 및 알림
+    await waitFor(() => {
+      expect(fetch).toHaveBeenCalledWith(
+        'https://127.0.0.1:5000/logout',
+        expect.objectContaining({
+          method: 'GET',
+          credentials: 'include',
+          mode: 'cors',
+          headers: {
+            'Accept': 'application/json'
+          }
+        })
+      );
+      expect(mockAlert).toHaveBeenCalledWith('로그아웃이 완료됐습니다.');
+    });
+  });
+
+  // 4. 에러 처리 테스트
+  test('handles login check error gracefully', async () => {
+    // Given: 네트워크 에러
+    fetch.mockRejectedValueOnce(new Error('Network error'));
+
+    // When: 컴포넌트 렌더링
+    renderNavbar();
+
+    // Then: 로그인 버튼 유지
+    const loginButton = screen.getByText('Login');
+    expect(loginButton).toBeInTheDocument();
+  });
+});
+```
+
+4. **실행**
+```bash
+cd frontend
+npm test
+```
+
+### 2. 테스트 커버리지 리포트 생성
+
+```bash
+npm test -- --coverage
+```
+
+이 명령어를 실행하면 `frontend/coverage` 디렉토리에 HTML 형식의 커버리지 리포트가 생성됩니다.
+
+### 3. 테스트 실행 시 주의사항
+
+1. **환경 변수**
+   - `.env.test` 파일을 생성하여 테스트용 환경 변수 설정
+   - `REACT_APP_API_URL=https://127.0.0.1:5000`
+
+2. **Mock 설정**
+   - `jest.config.js`에서 필요한 mock 설정
+   - `setupTests.js`에서 전역 mock 설정
+
+3. **비동기 처리**
+   - `async/await`와 `waitFor` 사용
+   - `act`로 상태 업데이트 감싸기
+
+4. **테스트 커버리지**
+   - `package.json`의 `jest` 설정에서 커버리지 기준 설정
+   - 최소 80% 이상의 커버리지 유지 권장
+
