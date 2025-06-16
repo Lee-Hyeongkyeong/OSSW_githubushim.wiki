@@ -422,6 +422,94 @@ print(f"[content_recommend] Top {len(top_contents)} results:", [c[0]["contentid"
 
 # 챗봇
 
+## 1. 핵심 로직
+
+### 프론트엔드 (FloatingChat.jsx)
+1. **기본 구조**
+   - React 컴포넌트로 구현된 챗봇 UI
+   - 사용자 위치 정보 수집 및 관리
+   - 메시지 상태 관리 (대화 내역, 로딩 상태 등)
+
+2. **주요 기능**
+   - 사용자 위치 정보 수집 (Geolocation API 사용)
+   - 메시지 전송 및 응답 처리
+   - 장소 추천 결과 표시
+   - 추가 추천 기능 (아직 구현 중)
+
+3. **API 통신**
+   - axios를 사용하여 백엔드와 통신
+   - 기본 URL: 'https://localhost/api/chatbot'
+   - 사용자 ID를 헤더에 포함하여 요청
+
+### 백엔드
+
+#### 1. 자연어 처리 (parser.py)
+- **OpenAI API 활용**
+  - GPT-4.1-nano 모델 사용
+  - 사용자 입력에서 다음 정보 추출:
+    - category: 추천받고 싶은 장소/음식 카테고리
+    - radius: 검색 반경 (미터 단위)
+    - sort_by: 정렬 기준 (distance/rating)
+
+#### 2. 장소 검색 및 추천 (routes.py)
+- **Google Maps API 통합**
+  - 장소 검색 및 상세 정보 조회
+  - 대중교통 경로 정보 조회
+  - 거리 계산 (Haversine 공식 사용)
+
+- **추천 로직**
+  1. 사용자 위치 기반 반경 내 장소 검색
+  2. 카테고리별 장소 검색 (최대 3페이지)
+  3. 거리 기반 필터링
+  4. 평점/거리 기준 정렬
+  5. 상위 5개 장소 추천
+
+#### 3. 데이터 관리
+- **세션 관리**
+  - 사용자별 최근 요청 정보 저장
+  - 추천된 장소 ID 관리
+  - 중복 추천 방지
+
+## 2. 디버깅 포인트
+
+### 프론트엔드
+1. **위치 정보 디버깅**
+```javascript
+console.error("위치 정보 오류:", error);
+```
+
+2. **API 통신 디버깅**
+```javascript
+console.log("API 요청 시작:", {
+  latitude: location.latitude,
+  longitude: location.longitude,
+  user_input: input
+});
+console.log("API 응답:", response.data);
+```
+
+3. **에러 처리 디버깅**
+```javascript
+console.error("API Error:", error);
+console.error("서버 응답:", error.response.data);
+console.error("서버 응답 없음:", error.request);
+console.error("요청 설정 오류:", error.message);
+```
+
+### 백엔드
+1. **장소 검색 디버깅**
+```python
+print(f"Searching for category: {category}")
+print(f"With radius: {radius}")
+print(f"Places found: {len(items)}")
+```
+
+2. **장소 처리 에러 디버깅**
+```python
+print(f"Error processing place: {str(e)}")
+```
+
+
 <br/>
 
 # 테스트
