@@ -15,7 +15,11 @@
   </ul>
 <h1> ⭕ Agile Process </h1>
   <ul>
-    <li><a href="https://www.notion.so/1f4dedcad62780908e89c5633574bd76"> Planning </a></li>
+    <li> Planning </li>
+      <ul>
+        <li><a href="https://www.notion.so/1f4dedcad62780908e89c5633574bd76"> schedule </a></li>
+        <li><a href="https://www.notion.so/MVP-1d3dedcad62780749098fd7b0b8134c6"> specification </a></li>
+      </ul>
     <li><a href="https://www.figma.com/design/AEyKTwbqzQHJPAwdU8kGKk/OSSW_%ED%8C%80%ED%94%8C_%EB%94%94%EC%9E%90%EC%9D%B8?t=11ieUEKUkdDip6XL-1"> Design </a></li>
     <li><a href="https://www.notion.so/API-203dedcad627801fb41de691a4757b45"> Develop </a></li>
     <li><a href="https://www.notion.so/212dedcad62780b89fc5cff7f2b6580b"> Review </a></li>
