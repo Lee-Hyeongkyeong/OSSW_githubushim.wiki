@@ -681,3 +681,172 @@ npm test -- --coverage
    - `package.json`의 `jest` 설정에서 커버리지 기준 설정
    - 최소 80% 이상의 커버리지 유지 권장
 
+## 2. 백엔드 테스트 코드
+
+### 1. 패키지 설치
+
+```bash
+cd backend
+pip install --save-dev pytest pytest-flask
+```
+
+### 2. 디렉터리 구조
+
+```
+backend/
+  app.py
+  city_recommend.py
+  content_recommend.py
+  survey_routes.py
+  tests/
+    __init__.py
+    conftest.py
+    test_city_recommend.py
+    test_content_recommend.py
+```
+
+---
+
+### 3. `tests/conftest.py`
+
+```python
+import os
+import json
+import pytest
+from app import app as flask_app
+
+@pytest.fixture
+def app(tmp_path, monkeypatch):
+    # 테스트용 폴더로 작업 디렉터리 변경
+    monkeypatch.chdir(tmp_path)
+    # 프로필·콘텐츠 JSON 파일 위치 환경변수 설정(optional)
+    os.environ['PROFILE_DIR'] = str(tmp_path / "profiles")
+    (tmp_path / "profiles").mkdir()
+
+    flask_app.config.update({
+        "TESTING": True,
+        "SECRET_KEY": "test-secret",
+    })
+    return flask_app
+
+@pytest.fixture
+def client(app):
+    return app.test_client()
+```
+
+---
+
+### 4. `tests/test_city_recommend.py`
+
+```python
+import json
+import pytest
+from collections import Counter
+from city_recommend import build_city_tag_data, extract_city
+
+def test_extract_city_basic():
+    assert extract_city("서울특별시 강남구 역삼동") == "서울"
+    assert extract_city("") == ""
+    assert extract_city(None) == ""
+
+def test_build_city_tag_data():
+    contents = [
+        {"addr1": "서울특별시 종로구", "tags": ["맛집", "문화"]},
+        {"addr1": "서울특별시 종로구", "tags": ["맛집"]},
+        {"addr1": "부산광역시 해운대구", "tags": ["자연"]},
+    ]
+    data = build_city_tag_data(contents)
+    # 서울에는 맛집 2회, 문화 1회
+    assert data["서울"] == Counter({"맛집": 2, "문화": 1})
+    # 부산에는 자연 1회
+    assert data["부산"] == Counter({"자연": 1})
+
+def test_recommend_cities_route(client, monkeypatch, tmp_path):
+    # 1) 프로필 파일 생성
+    profile = {"맛집": 2, "문화": 1}
+    profiles_dir = tmp_path / "profiles"
+    profiles_dir.mkdir()
+    (profiles_dir / "user123.json").write_text(json.dumps(profile))
+
+    # 2) tagged_contents.json 생성
+    contents = [
+        {"addr1": "서울특별시", "tags": ["맛집", "문화"]},
+        {"addr1": "부산광역시", "tags": ["자연"]},
+    ]
+    (tmp_path / "tagged_contents.json").write_text(json.dumps(contents))
+
+    # 3) 세션에 user_id 주입
+    with client.session_transaction() as sess:
+        sess['user_id'] = 'user123'
+
+    # 4) API 호출
+    resp = client.get("/recommend/cities")
+    assert resp.status_code == 200
+
+    data = resp.get_json()
+    # 첫 번째 추천 도시는 "서울"
+    assert isinstance(data, list)
+    assert data[0]['city'] == '서울'
+    assert 'score' in data[0]
+```
+
+---
+
+### 5. `tests/test_content_recommend.py`
+
+```python
+import json
+import pytest
+
+def test_recommend_contents_route_success(client, tmp_path):
+    # 1) 프로필 준비
+    profile = {"맛집": 3, "문화": 1}
+    profiles_dir = tmp_path / "profiles"
+    profiles_dir.mkdir()
+    (profiles_dir / "user123.json").write_text(json.dumps(profile))
+
+    # 2) tagged_contents.json 준비
+    contents = [
+        {"contentid": "1", "title": "A 맛집", "addr1": "서울특별시", "tags": ["맛집"], "firstimage": "img1"},
+        {"contentid": "2", "title": "B 관광", "addr1": "서울특별시", "tags": ["문화"], "firstimage": "img2"},
+        {"contentid": "3", "title": "C 자연", "addr1": "부산광역시", "tags": ["자연"], "firstimage": "img3"},
+    ]
+    (tmp_path / "tagged_contents.json").write_text(json.dumps(contents))
+
+    # 3) 세션 user_id 설정
+    with client.session_transaction() as sess:
+        sess['user_id'] = 'user123'
+
+    # 4) city 파라미터 없이 호출 → 400 에러
+    resp = client.get("/recommend/contents")
+    assert resp.status_code == 400
+
+    # 5) city=서울로 호출
+    resp = client.get("/recommend/contents?city=서울")
+    assert resp.status_code == 200
+
+    result = resp.get_json()
+    # 서울 콘텐츠만 2개, 점수 내림차순 정렬
+    assert len(result) == 2
+    assert result[0]['id'] == '1'
+    assert result[0]['score'] >= result[1]['score']
+```
+
+---
+
+### 6. 실행 및 커버리지
+
+```bash
+cd backend
+pytest --maxfail=1 --disable-warnings -q
+# 커버리지 리포트
+pytest --cov=backend --cov-report=html
+```
+
+---
+
+#### 주의사항
+
+* **세션 설정**: `client.session_transaction()` 로 `user_id` 를 주입해야 인증이 필요한 라우트 테스트 가능
+* **파일 경로**: 테스트용 임시 디렉터리(`tmp_path`)를 사용해 실제 프로덕션 데이터를 건드리지 않도록 구성
+* **환경변수**: 필요 시 `PROFILE_DIR` 같은 설정을 `conftest.py` 에서 오버라이드
