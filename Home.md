@@ -29,9 +29,7 @@ https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/TRIPPICK%3F
 ## 03 User Manual
 - 트립픽 서비스를 어떻게 사용하는지 영상으로 확인해보세요!
 
-> <a href="https://youtu.be/jqbfej2U4H4"> 🎬 웹사이트 </a>
-
-> <a href="https://youtu.be/Bc8cCDXLjYA"> 🎬 챗봇 </a>
+> <a href="https://youtu.be/jqbfej2U4H4"> 🎬 웹사이트 </a> <br/> <a href="https://youtu.be/Bc8cCDXLjYA"> 🎬 챗봇 </a>
  
 <br/>
 
@@ -40,11 +38,7 @@ https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/TRIPPICK%3F
 ## 04 Developer Manual
 - 트립픽 프로젝트의 개발에 도움을 주고 싶은 개발자 분들은 아래 문서를 참고해 주세요!
 
-> [📜 실행환경 및 방법](https://www.notion.so/20cdedcad62780088e48d00630fd147e)
-
-> [📜 API 명세](https://www.notion.so/API-203dedcad627801fb41de691a4757b45)
-
-> [📜 .env](https://www.notion.so/env-20bdedcad62780c9b0e0f41af9fdac85)
+> [📜 실행환경 및 방법](https://www.notion.so/20cdedcad62780088e48d00630fd147e) <br/> [📜 API 명세](https://www.notion.so/API-203dedcad627801fb41de691a4757b45) <br/> [📜 .env](https://www.notion.so/env-20bdedcad62780c9b0e0f41af9fdac85)
 
 <br/>
 
