@@ -1,49 +1,49 @@
-# 구글 로그인
-## 1. 프론트엔드 구현
+# 1. 구글 로그인
+## 1) 프론트엔드 구현
 
 ### 핵심 로직
 
-1. `Navbar.jsx` (메인 로그인 관리):
+a. `Navbar.jsx` (메인 로그인 관리):
    - 로그인 상태 관리 및 UI 표시
    - 구글 로그인 팝업 처리
    - 로그아웃 처리
 
-2. `Home.jsx`:
+b. `Home.jsx`:
    - 로그인 상태 확인 및 관리
    - 로그인되지 않은 경우 설문 페이지로 리다이렉트
 
-3. `SurveyMain.jsx`:
+c. `SurveyMain.jsx`:
    - 로그인 상태 확인 (현재 주석 처리됨)
    - 로그인되지 않은 경우 설문 시작 제한
 
-4. `Recommendation1.jsx` (추천 페이지):
+d. `Recommendation1.jsx` (추천 페이지):
    - 사용자 정보 확인 (`/api/userinfo` 엔드포인트 사용)
    - 로그인된 사용자 이름 표시
    - 추천 API 호출 시 세션 쿠키 포함
 
 ### 디버깅 포인트
 
-1. `Navbar.jsx`:
+a. `Navbar.jsx`:
 ```javascript
 console.log("Login check response:", data);
 console.error("Error checking login status:", error);
 ```
 
-2. `Home.jsx`:
+b. `Home.jsx`:
 ```javascript
 console.log('Login check response:', data);
 console.log('Login state updated:', data.loggedIn);
 console.error('Login check error:', error);
 ```
 
-3. `SurveyMain.jsx`:
+c. `SurveyMain.jsx`:
 ```javascript
 console.log('Current login state:', isLoggedIn);
 console.log('Login check response:', data);
 console.error('Login check error:', error);
 ```
 
-4. `Recommendation1.jsx`:
+d. `Recommendation1.jsx`:
 ```javascript
 console.error("이름 불러오기 실패:", err);
 console.error("추천 요청 실패:", err);
@@ -51,25 +51,25 @@ console.error("추천 요청 실패:", err);
 
 <br/>
 
-## 2. 백엔드 구현
+## 2) 백엔드 구현
 
 ### 핵심 로직
 
-1. 앱 설정 (`app.py`):
+a. 앱 설정 (`app.py`):
    - Flask 앱 초기화 및 CORS 설정
    - 세션 쿠키 설정 (크로스 사이트 요청 지원)
    - 구글 OAuth 클라이언트 설정
 
-2. 사용자 인증:
+b. 사용자 인증:
    - Flask-Login을 통한 사용자 세션 관리
    - 구글 OAuth2.0 인증 처리
    - 사용자 정보 검증 및 저장
 
-3. 데이터베이스 관리 (`db.py`):
+c. 데이터베이스 관리 (`db.py`):
    - SQLite 데이터베이스 연결 및 초기화
    - 사용자 정보 저장 및 조회
 
-4. 사용자 모델 (`user.py`):
+d. 사용자 모델 (`user.py`):
    - 사용자 정보 관리 (ID, 이름, 이메일, 프로필 사진)
    - 데이터베이스 CRUD 작업
 
@@ -89,16 +89,16 @@ print("Request headers:", dict(request.headers))
 
 <br/>
 
-# 설문조사
-## 1. 프론트엔드 구현
+# 2. 설문조사
+## 1) 프론트엔드 구현
 
 ### 설문 흐름
-1. `SurveyMain.jsx`: 설문 시작점
+a. `SurveyMain.jsx`: 설문 시작점
    - 환영 배너와 설명문 표시
    - "설문 시작" 버튼으로 첫 설문 단계로 이동
    - 현재는 로그인 체크 기능이 주석 처리되어 있음
 
-2. 설문 단계별 구현
+b. 설문 단계별 구현
    - `Survey1.jsx`: 첫 번째 여행 스타일 선택
      - 4가지 여행 스타일 중 선택 (인증형, 맛집탐방형, 관광형, 휴식형)
      - 선택된 값은 `travel_style_1`로 저장
@@ -124,25 +124,25 @@ print("Request headers:", dict(request.headers))
      - 필터 태그로 사용되며 점수는 부여되지 않음
 
 ### 공통 UI 구성요소
-1. 디자인 요소:
+a. 디자인 요소:
    - 라디오 버튼 선택 방식
    - 점선으로 된 진행 상태 표시바
    - 배경 이미지가 있는 배너
    - 이전/다음 네비게이션 버튼
    - 일관된 디자인을 위한 스타일드 컴포넌트
 
-2. 데이터 처리:
+b. 데이터 처리:
    - localStorage에 응답 저장
    - 백엔드로 POST 요청 전송
    - 오류 발생 시 적절한 메시지 표시
 
 ### 디버깅 포인트
-1. 로그인 상태:
+a. 로그인 상태:
 ```javascript
 console.log('Current login state:', isLoggedIn);
 ```
 
-2. 설문 데이터:
+b. 설문 데이터:
 ```javascript
 console.log("Sending survey data:", { travel_style_1: selectedStyle });
 console.log("Survey response:", data);
@@ -151,16 +151,16 @@ console.log("Survey response:", data);
 <br/>
 
 
-## 2. 백엔드 구현
+## 2) 백엔드 구현
 
 ### 핵심 로직
-1. 설문 제출 처리:
+a. 설문 제출 처리:
    - POST 요청으로 설문 데이터 수신
    - 응답에 따른 태그 점수 계산
    - 사용자 프로필을 JSON 파일로 저장
    - 성공/오류 응답 반환
 
-2. 점수 계산 방식:
+b. 점수 계산 방식:
    - 첫 번째 여행 스타일: 30점 (균등 분배)
    - 중요 요소: 1순위 15점, 2순위 10점, 3순위 5점
    - 두 번째 여행 스타일: 30점 (균등 분배)
@@ -169,7 +169,7 @@ console.log("Survey response:", data);
    - 필수 방문 장소: 필터 태그로만 사용 (점수 없음)
 
 ### 태그 매핑
-1. 여행 스타일:
+a. 여행 스타일:
 ```python
 style_map_1 = {
     "인증형": ["사진명소", "이색"],
@@ -179,7 +179,7 @@ style_map_1 = {
 }
 ```
 
-2. 중요 요소:
+b. 중요 요소:
 ```python
 priority_map = {
     "음식점": ["맛집"],
@@ -189,13 +189,13 @@ priority_map = {
 ```
 
 ### 디버깅 포인트
-1. 설문 데이터 수신:
+a. 설문 데이터 수신:
 ```python
 print("Received survey data:", data)
 print("▶▶▶ Writing survey profile to:", user_file)
 ```
 
-2. 점수 계산:
+b. 점수 계산:
 ```python
 print("Computing scores for:", survey_answers)
 print(f"Style 1 scores for {style_1}:", {tag: weights[tag] for tag in style_map_1.get(style_1, [])})
@@ -205,13 +205,13 @@ print("Final weights:", dict(weights))
 <br/>
 
 
-## 3. 기타
+## 3) 기타
 
-1. `SurveyLoading.jsx`:
+a. `SurveyLoading.jsx`:
    - 설문 처리 중 표시되는 로딩 컴포넌트
    - 추천 페이지에서 설문 결과 처리 중에 사용
 
-2. `Home.jsx`와 `Navbar.jsx`:
+b. `Home.jsx`와 `Navbar.jsx`:
    - 설문 이력 확인 로직 포함
    - 설문 미완료 시 설문 페이지로 리다이렉트
    - 디버깅 포인트:
@@ -220,30 +220,30 @@ print("Final weights:", dict(weights))
      console.log('Survey history response:', surveyData);
      ```
 
-3. `user_profile.json`:
+c. `user_profile.json`:
    - 최종 설문 결과와 계산된 점수 저장
    - 설문 데이터와 태그 가중치 포함
 
 
 <br/>
 
-# 도시 추천
+# 3. 도시 추천
 
-### 핵심 로직
+### 1) 핵심 로직
 
-1. **데이터 로드**
+a. **데이터 로드**
 
    * 사용자 프로필(JSON)에서 태그별 점수(`user_tag_scores`) 로드
    * `tagged_contents.json`에서 콘텐츠별 태그 카운트(`city_tag_data`) 로드
-2. **점수 계산**
+b. **점수 계산**
 
    * 각 도시(city)마다 태그별 카운트 × 사용자 점수를 곱해 총합 계산
    * 계산된 점수를 기준으로 상위 N개 도시 추출
-3. **결과 반환**
+c. **결과 반환**
 
    * `/recommend/cities` 엔드포인트로 JSON 형태의 추천 도시 리스트 반환
 
-### 블루프린트 설정
+### 2) 블루프린트 설정
 
 ```python
 # city_recommend.py
@@ -276,7 +276,7 @@ def recommend_cities_route():
     return jsonify([{"city": city, "score": score} for city, score in top_cities])
 ```
 
-### 주요 함수
+### 3) 주요 함수
 
 ```python
 from collections import defaultdict, Counter
@@ -303,7 +303,7 @@ def extract_city(addr: str) -> str:
     return addr.split()[0] if addr else ""
 ```
 
-### 디버깅 포인트
+### 4) 디버깅 포인트
 
 ```python
 # 사용자 프로필 로드
@@ -321,30 +321,30 @@ print("[city_recommend] Top cities to return:", top_cities)
 
 <br/>
 
-# 콘텐츠 추천
+# 4. 콘텐츠 추천
 
-### 핵심 로직
+### 1) 핵심 로직
 
-1. **엔드포인트**
+a. **엔드포인트**
 
    * `GET /recommend/contents?city=<도시명>`
    * 쿼리 파라미터 `city` 로 요청된 도시의 콘텐츠만 필터링
-2. **데이터 로드**
+b. **데이터 로드**
 
    * 사용자 프로필(JSON)에서 태그별 점수(`user_tag_scores`) 로드
    * `tagged_contents.json` 에서 전체 콘텐츠 목록(`all_contents`) 로드
-3. **필터링 & 점수 계산**
+c. **필터링 & 점수 계산**
 
    * 요청된 `city` 와 일치하는 콘텐츠만 선별
    * 각 콘텐츠의 태그 리스트를 순회하며, 사용자 점수와 곱해 합산
-4. **상위 N개 선택**
+d. **상위 N개 선택**
 
    * 기본값: 상위 5개 콘텐츠
-5. **결과 반환**
+e. **결과 반환**
 
    * JSON 배열로 `[{"id","title","score","tags","firstimage","addr1"}, …]` 형태
 
-### 블루프린트 설정
+### 2) 블루프린트 설정
 
 ```python
 # content_recommend.py
@@ -396,7 +396,7 @@ def recommend_contents_route():
     return jsonify(result)
 ```
 
-### 보조 함수
+### 3) 보조 함수
 
 ```python
 from collections import defaultdict, Counter
@@ -408,7 +408,7 @@ def extract_city(addr: str) -> str:
     return addr.split()[0] if addr else ""
 ```
 
-### 디버깅 포인트
+### 4) 디버깅 포인트
 
 ```python
 print(f"[content_recommend] Requested city: {city}")
@@ -420,30 +420,30 @@ print(f"[content_recommend] Top {len(top_contents)} results:", [c[0]["contentid"
 
 <br/>
 
-# 챗봇
+# 5. 챗봇
 
-## 1. 핵심 로직
+## 1) 핵심 로직
 
 ### 프론트엔드 (FloatingChat.jsx)
-1. **기본 구조**
+a. **기본 구조**
    - React 컴포넌트로 구현된 챗봇 UI
    - 사용자 위치 정보 수집 및 관리
    - 메시지 상태 관리 (대화 내역, 로딩 상태 등)
 
-2. **주요 기능**
+b. **주요 기능**
    - 사용자 위치 정보 수집 (Geolocation API 사용)
    - 메시지 전송 및 응답 처리
    - 장소 추천 결과 표시
    - 추가 추천 기능 (아직 구현 중)
 
-3. **API 통신**
+c. **API 통신**
    - axios를 사용하여 백엔드와 통신
    - 기본 URL: 'https://localhost/api/chatbot'
    - 사용자 ID를 헤더에 포함하여 요청
 
-### 백엔드
+### 2) 백엔드
 
-#### 1. 자연어 처리 (parser.py)
+#### a. 자연어 처리 (parser.py)
 - **OpenAI API 활용**
   - GPT-4.1-nano 모델 사용
   - 사용자 입력에서 다음 정보 추출:
@@ -451,7 +451,7 @@ print(f"[content_recommend] Top {len(top_contents)} results:", [c[0]["contentid"
     - radius: 검색 반경 (미터 단위)
     - sort_by: 정렬 기준 (distance/rating)
 
-#### 2. 장소 검색 및 추천 (routes.py)
+#### b. 장소 검색 및 추천 (routes.py)
 - **Google Maps API 통합**
   - 장소 검색 및 상세 정보 조회
   - 대중교통 경로 정보 조회
@@ -464,21 +464,21 @@ print(f"[content_recommend] Top {len(top_contents)} results:", [c[0]["contentid"
   4. 평점/거리 기준 정렬
   5. 상위 5개 장소 추천
 
-#### 3. 데이터 관리
+#### c. 데이터 관리
 - **세션 관리**
   - 사용자별 최근 요청 정보 저장
   - 추천된 장소 ID 관리
   - 중복 추천 방지
 
-## 2. 디버깅 포인트
+## 3) 디버깅 포인트
 
 ### 프론트엔드
-1. **위치 정보 디버깅**
+a. **위치 정보 디버깅**
 ```javascript
 console.error("위치 정보 오류:", error);
 ```
 
-2. **API 통신 디버깅**
+b. **API 통신 디버깅**
 ```javascript
 console.log("API 요청 시작:", {
   latitude: location.latitude,
@@ -488,7 +488,7 @@ console.log("API 요청 시작:", {
 console.log("API 응답:", response.data);
 ```
 
-3. **에러 처리 디버깅**
+c. **에러 처리 디버깅**
 ```javascript
 console.error("API Error:", error);
 console.error("서버 응답:", error.response.data);
@@ -497,14 +497,14 @@ console.error("요청 설정 오류:", error.message);
 ```
 
 ### 백엔드
-1. **장소 검색 디버깅**
+a. **장소 검색 디버깅**
 ```python
 print(f"Searching for category: {category}")
 print(f"With radius: {radius}")
 print(f"Places found: {len(items)}")
 ```
 
-2. **장소 처리 에러 디버깅**
+b. **장소 처리 에러 디버깅**
 ```python
 print(f"Error processing place: {str(e)}")
 ```
@@ -512,9 +512,9 @@ print(f"Error processing place: {str(e)}")
 
 <br/>
 
-# 테스트
-## 1. 프론트엔드 테스트 코드
-### 1. 단위 테스트 (Jest + React Testing Library)
+# 6. 테스트
+## 1) 프론트엔드 테스트 코드
+### 1-1) 단위 테스트 (Jest + React Testing Library)
 
 1. **필요한 패키지 설치**
 ```bash
@@ -655,7 +655,7 @@ cd frontend
 npm test
 ```
 
-### 2. 테스트 커버리지 리포트 생성
+### 2-2) 테스트 커버리지 리포트 생성
 
 ```bash
 npm test -- --coverage
@@ -663,7 +663,7 @@ npm test -- --coverage
 
 이 명령어를 실행하면 `frontend/coverage` 디렉토리에 HTML 형식의 커버리지 리포트가 생성됩니다.
 
-### 3. 테스트 실행 시 주의사항
+### 3-3) 테스트 실행 시 주의사항
 
 1. **환경 변수**
    - `.env.test` 파일을 생성하여 테스트용 환경 변수 설정
