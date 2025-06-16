@@ -240,7 +240,8 @@ print("Final weights:", dict(weights))
 
 <br/>
 
-# 1. 프론트엔드 테스트 코드
+# 테스트
+## 1. 프론트엔드 테스트 코드
 ### 1. 단위 테스트 (Jest + React Testing Library)
 
 1. **필요한 패키지 설치**
