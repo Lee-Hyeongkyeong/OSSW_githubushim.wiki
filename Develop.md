@@ -710,55 +710,54 @@ backend/
 ### 3. `tests/test_city_recommend.py`
 
 ```python
-import json
 import pytest
 from collections import Counter
-from city_recommend import build_city_tag_data, extract_city
+import backend.survey.city_recommend as city_mod
+from backend.survey.city_recommend import extract_city, recommend_cities
 
-def test_extract_city_basic():
-    assert extract_city("서울특별시 강남구 역삼동") == "서울"
-    assert extract_city("") == ""
-    assert extract_city(None) == ""
+# 1) extract_city 함수 테스트
+def test_extract_city_with_metropolis_and_province():
+    # 특별시/광역시 매칭
+    assert extract_city("서울특별시 종로구") == "서울특별시"
+    assert extract_city("부산광역시 해운대구") == "부산광역시"
+    # 도 매칭
+    assert extract_city("경기도 수원시") == "경기도"
 
-def test_build_city_tag_data():
-    contents = [
-        {"addr1": "서울특별시 종로구", "tags": ["맛집", "문화"]},
-        {"addr1": "서울특별시 종로구", "tags": ["맛집"]},
-        {"addr1": "부산광역시 해운대구", "tags": ["자연"]},
+def test_extract_city_no_match_or_empty():
+    assert extract_city("") is None
+    assert extract_city(None) is None
+    assert extract_city("Unknown address") is None
+
+# 2) recommend_cities 함수 테스트
+def test_recommend_cities_basic(monkeypatch):
+    # fake city_tag_data 주입
+    fake_data = {
+        "A도시": Counter({"tag1": 2, "tag2": 1}),
+        "B도시": Counter({"tag1": 1, "tag3": 3}),
+        "C도시": Counter(),  # 태그 없음
+    }
+    monkeypatch.setattr(city_mod, 'city_tag_data', fake_data)
+
+    # 사용자 태그 점수 정의 (필터 태그는 무시됨)
+    user_tag_scores = {
+        "tag1": 1,
+        "tag2": 2,
+        "필터": 5
+    }
+
+    # top_n=3 으로 계산
+    result = recommend_cities(user_tag_scores, top_n=3)
+
+    # A도시: (2*1 + 1*2) / (2+1) = 4/3 ≒ 1.3333
+    # B도시: (1*1 + 0)     / (1+3) = 1/4 = 0.25
+    # C도시: content_count=0 이므로 avg_score=0
+    expected = [
+        ("A도시", pytest.approx(4/3)),
+        ("B도시", pytest.approx(0.25)),
+        ("C도시", 0),
     ]
-    data = build_city_tag_data(contents)
-    # 서울에는 맛집 2회, 문화 1회
-    assert data["서울"] == Counter({"맛집": 2, "문화": 1})
-    # 부산에는 자연 1회
-    assert data["부산"] == Counter({"자연": 1})
 
-def test_recommend_cities_route(client, monkeypatch, tmp_path):
-    # 1) 프로필 파일 생성
-    profile = {"맛집": 2, "문화": 1}
-    profiles_dir = tmp_path / "profiles"
-    profiles_dir.mkdir()
-    (profiles_dir / "user123.json").write_text(json.dumps(profile))
-
-    # 2) tagged_contents.json 생성
-    contents = [
-        {"addr1": "서울특별시", "tags": ["맛집", "문화"]},
-        {"addr1": "부산광역시", "tags": ["자연"]},
-    ]
-    (tmp_path / "tagged_contents.json").write_text(json.dumps(contents))
-
-    # 3) 세션에 user_id 주입
-    with client.session_transaction() as sess:
-        sess['user_id'] = 'user123'
-
-    # 4) API 호출
-    resp = client.get("/recommend/cities")
-    assert resp.status_code == 200
-
-    data = resp.get_json()
-    # 첫 번째 추천 도시는 "서울"
-    assert isinstance(data, list)
-    assert data[0]['city'] == '서울'
-    assert 'score' in data[0]
+    assert result == expected
 ```
 
 ---
@@ -767,40 +766,81 @@ def test_recommend_cities_route(client, monkeypatch, tmp_path):
 
 ```python
 import json
+import os
 import pytest
 
-def test_recommend_contents_route_success(client, tmp_path):
-    # 1) 프로필 준비
-    profile = {"맛집": 3, "문화": 1}
-    profiles_dir = tmp_path / "profiles"
-    profiles_dir.mkdir()
-    (profiles_dir / "user123.json").write_text(json.dumps(profile))
+from backend.survey.content_recommend import (
+    load_city_contents,
+    recommend_grouped_contents,
+    recommend_grouped_detail,
+    TAGGED_CONTENTS_PATH,
+)
 
-    # 2) tagged_contents.json 준비
-    contents = [
-        {"contentid": "1", "title": "A 맛집", "addr1": "서울특별시", "tags": ["맛집"], "firstimage": "img1"},
-        {"contentid": "2", "title": "B 관광", "addr1": "서울특별시", "tags": ["문화"], "firstimage": "img2"},
-        {"contentid": "3", "title": "C 자연", "addr1": "부산광역시", "tags": ["자연"], "firstimage": "img3"},
+# 1) load_city_contents 함수 테스트
+def test_load_city_contents_filters_by_city_and_tags(tmp_path, monkeypatch):
+    # 임시 JSON 파일 생성
+    sample = [
+        {"areacode": "1", "tags": ["맛집"], "title": "서울맛집", "firstimage": ""},
+        {"areacode": "1", "tags": [],       "title": "태그없음", "firstimage": ""},
+        {"areacode": "2", "tags": ["액티비티"], "title": "인천액티", "firstimage": ""},
     ]
-    (tmp_path / "tagged_contents.json").write_text(json.dumps(contents))
+    file = tmp_path / "tagged_contents.json"
+    file.write_text(json.dumps(sample, ensure_ascii=False), encoding="utf-8")
 
-    # 3) 세션 user_id 설정
-    with client.session_transaction() as sess:
-        sess['user_id'] = 'user123'
+    # 모듈 상수 경로를 임시 파일로 덮어쓰기
+    monkeypatch.setattr(
+        "backend.survey.content_recommend.TAGGED_CONTENTS_PATH",
+        str(file),
+    )
 
-    # 4) city 파라미터 없이 호출 → 400 에러
-    resp = client.get("/recommend/contents")
-    assert resp.status_code == 400
+    # 서울특별시 코드는 1
+    results = load_city_contents("서울특별시")
+    assert isinstance(results, list)
+    # 태그가 있는 항목만 한 건 남아야 함
+    assert len(results) == 1
+    assert results[0]["title"] == "서울맛집"
 
-    # 5) city=서울로 호출
-    resp = client.get("/recommend/contents?city=서울")
-    assert resp.status_code == 200
+# 2) recommend_grouped_contents 함수 테스트
+def test_recommend_grouped_contents_ranking_and_grouping():
+    # city_contents 샘플: 다양한 그룹·이미지 유무·점수 요소
+    city_contents = [
+        # group1 (맛집) + 이미지
+        {"tags": ["맛집", "액티비티"], "firstimage": "img1",  "firstimage2": ""},
+        # group1 (맛집) but no 이미지
+        {"tags": ["맛집"],          "firstimage": "",      "firstimage2": ""},
+        # group2 (액티비티) + 이미지
+        {"tags": ["액티비티"],      "firstimage": "",      "firstimage2": "img2"},
+        # group2 (액티비티) no 이미지
+        {"tags": ["액티비티"],      "firstimage": "",      "firstimage2": ""},
+        # group3 (기타) + 이미지
+        {"tags": ["문화"],          "firstimage": "img3",  "firstimage2": ""},
+        # 태그 없음 → 아예 무시
+        {"tags": [],               "firstimage": "img_ignore", "firstimage2": ""},
+    ]
+    user_tags = ["맛집", "액티비티"]
 
-    result = resp.get_json()
-    # 서울 콘텐츠만 2개, 점수 내림차순 정렬
-    assert len(result) == 2
-    assert result[0]['id'] == '1'
-    assert result[0]['score'] >= result[1]['score']
+    out = recommend_grouped_contents(city_contents, user_tags, top_n_each=2)
+
+    # 반드시 세 개의 그룹이 존재
+    assert set(out.keys()) == {"group1", "group2", "group3"}
+
+    # group1: 맛집 포함된 항목만 → 2개
+    g1 = out["group1"]
+    assert all("맛집" in c["tags"] for c in g1)
+    # 이미지 있는 항목이 먼저 와야 함
+    assert g1[0]["firstimage"] == "img1"
+    assert g1[1]["firstimage"] == ""
+
+    # group2: 맛집 제외 + 액티비티 포함 → 2개
+    g2 = out["group2"]
+    assert all("액티비티" in c["tags"] and "맛집" not in c["tags"] for c in g2)
+    # 이미지 있는 항목 우선
+    assert g2[0]["firstimage2"] == "img2"
+
+    # group3: 위 두 그룹에 속하지 않는 나머지(태그 있고)
+    g3 = out["group3"]
+    assert all(("맛집" not in c["tags"] and "액티비티" not in c["tags"]) for c in g3)
+    
 ```
 
 ---
