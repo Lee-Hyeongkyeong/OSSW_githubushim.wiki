@@ -1,4 +1,92 @@
 # 구글 로그인
+## 1. 프론트엔드 구현
+
+### 핵심 로직
+
+1. `Navbar.jsx` (메인 로그인 관리):
+   - 로그인 상태 관리 및 UI 표시
+   - 구글 로그인 팝업 처리
+   - 로그아웃 처리
+
+2. `Home.jsx`:
+   - 로그인 상태 확인 및 관리
+   - 로그인되지 않은 경우 설문 페이지로 리다이렉트
+
+3. `SurveyMain.jsx`:
+   - 로그인 상태 확인 (현재 주석 처리됨)
+   - 로그인되지 않은 경우 설문 시작 제한
+
+4. `Recommendation1.jsx` (추천 페이지):
+   - 사용자 정보 확인 (`/api/userinfo` 엔드포인트 사용)
+   - 로그인된 사용자 이름 표시
+   - 추천 API 호출 시 세션 쿠키 포함
+
+### 디버깅 포인트
+
+1. `Navbar.jsx`:
+```javascript
+console.log("Login check response:", data);
+console.error("Error checking login status:", error);
+```
+
+2. `Home.jsx`:
+```javascript
+console.log('Login check response:', data);
+console.log('Login state updated:', data.loggedIn);
+console.error('Login check error:', error);
+```
+
+3. `SurveyMain.jsx`:
+```javascript
+console.log('Current login state:', isLoggedIn);
+console.log('Login check response:', data);
+console.error('Login check error:', error);
+```
+
+4. `Recommendation1.jsx`:
+```javascript
+console.error("이름 불러오기 실패:", err);
+console.error("추천 요청 실패:", err);
+```
+
+<br/>
+
+## 2. 백엔드 구현
+
+### 핵심 로직
+
+1. 앱 설정 (`app.py`):
+   - Flask 앱 초기화 및 CORS 설정
+   - 세션 쿠키 설정 (크로스 사이트 요청 지원)
+   - 구글 OAuth 클라이언트 설정
+
+2. 사용자 인증:
+   - Flask-Login을 통한 사용자 세션 관리
+   - 구글 OAuth2.0 인증 처리
+   - 사용자 정보 검증 및 저장
+
+3. 데이터베이스 관리 (`db.py`):
+   - SQLite 데이터베이스 연결 및 초기화
+   - 사용자 정보 저장 및 조회
+   - 설문 결과 저장 기능
+
+4. 사용자 모델 (`user.py`):
+   - 사용자 정보 관리 (ID, 이름, 이메일, 프로필 사진)
+   - 데이터베이스 CRUD 작업
+
+### 디버깅 포인트
+```python
+print(f"Loading user with ID: {user_id}")
+print(f"Loaded user: {user}")
+print("Checking authentication status...")
+print("Session data:", dict(session))
+print("Current user:", current_user)
+print("Session cookie:", request.cookies.get('session'))
+print("All cookies:", request.cookies)
+print("Request headers:", dict(request.headers))
+```
+
+
 
 <br/>
 
