@@ -5,7 +5,7 @@
 <h1> 🚩 System Info </h1>
   <ul>
     <li><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/TRIPPICK%3F"> TRIPPICK </a></li>
-    <li><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/Skill-spec"> Tech Stack </a></li>
+    <li><a href="https://github.com/Lee-Hyeongkyeong/OSSW_githubushim/wiki/Tech-Stack"> Tech Stack </a></li>
     <li> Demo </li>
       <ul>
         <li><a href="https://youtu.be/jqbfej2U4H4"> website </a></li>
