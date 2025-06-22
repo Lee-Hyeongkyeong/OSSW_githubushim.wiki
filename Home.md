@@ -8,7 +8,7 @@ TRIPPICK은 사용자의 여행 스타일과 선호도를 분석해 맞춤형 �
 
 <br/>
 
-(웹사이트는 22일에 배포될 예정이에요! 22일에 만나요 🖐️)
+[🏠 Welcome to trippick!](https://trippick.vercel.app/)
 
 <br/>
 
